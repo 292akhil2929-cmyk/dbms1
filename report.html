@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CS F212 – Database Systems Assignment Report</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Source+Code+Pro:wght@400;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a2e;
+    --ink-soft: #333;
+    --accent: #2c5282;
+    --accent-light: #ebf4ff;
+    --accent-muted: #90cdf4;
+    --border: #d1d5db;
+    --bg: #fafafa;
+    --serif: 'EB Garamond', Georgia, serif;
+    --sans: 'Inter', system-ui, sans-serif;
+    --mono: 'Source Code Pro', Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--serif); font-size: 12pt; color: var(--ink-soft); background: #fff; line-height: 1.75; }
+
+  /* PAGE */
+  .page { max-width: 800px; margin: 0 auto; padding: 60px 70px; }
+
+  /* COVER */
+  .cover { text-align: center; padding: 80px 60px 60px; min-height: 500px; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 3px solid var(--ink); margin-bottom: 48px; }
+  .cover .uni { font-family: var(--sans); font-size: 11pt; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .cover .dept { font-family: var(--sans); font-size: 10pt; color: #666; margin-bottom: 40px; }
+  .cover h1 { font-family: var(--serif); font-size: 28pt; font-weight: 700; color: var(--ink); line-height: 1.2; margin-bottom: 10px; }
+  .cover .subtitle { font-family: var(--serif); font-style: italic; font-size: 16pt; color: #555; margin-bottom: 36px; }
+  .cover .meta { font-family: var(--sans); font-size: 10.5pt; color: #444; }
+  .cover .meta strong { color: var(--ink); }
+  .cover .meta table { margin: 0 auto; border-collapse: collapse; }
+  .cover .meta td { padding: 4px 16px; text-align: left; }
+  .cover .meta td:first-child { text-align: right; color: #888; font-weight: 600; font-size: 9.5pt; text-transform: uppercase; letter-spacing: .5px; }
+
+  /* HEADINGS */
+  h1 { font-family: var(--serif); font-size: 20pt; font-weight: 700; color: var(--ink); margin: 36px 0 10px; padding-bottom: 8px; border-bottom: 2px solid var(--ink); }
+  h2 { font-family: var(--serif); font-size: 15pt; font-weight: 600; color: var(--accent); margin: 28px 0 8px; }
+  h3 { font-family: var(--sans); font-size: 11pt; font-weight: 600; color: var(--ink); margin: 20px 0 6px; text-transform: uppercase; letter-spacing: .6px; }
+  h4 { font-family: var(--sans); font-size: 10.5pt; font-weight: 600; color: var(--ink-soft); margin: 14px 0 4px; }
+
+  p { margin-bottom: 10px; }
+  ul, ol { padding-left: 22px; margin-bottom: 10px; }
+  li { margin-bottom: 4px; }
+
+  /* CODE */
+  pre {
+    background: #f4f7fb;
+    border: 1px solid #c7d9ee;
+    border-left: 4px solid var(--accent);
+    border-radius: 4px;
+    padding: 14px 16px;
+    font-family: var(--mono);
+    font-size: 8.5pt;
+    line-height: 1.5;
+    overflow-x: auto;
+    margin: 12px 0 16px;
+    white-space: pre;
+    color: #1a2740;
+  }
+  code { font-family: var(--mono); font-size: 9pt; background: #eef2f8; padding: 1px 5px; border-radius: 3px; color: #1a2740; }
+
+  /* TABLES */
+  table { width: 100%; border-collapse: collapse; margin: 14px 0 18px; font-family: var(--sans); font-size: 9.5pt; }
+  th { background: var(--accent); color: #fff; padding: 8px 12px; text-align: left; font-weight: 600; font-size: 9pt; }
+  td { padding: 7px 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #f7faff; }
+
+  /* CALLOUT */
+  .callout { background: var(--accent-light); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 6px 6px 0; margin: 14px 0; font-family: var(--sans); font-size: 10pt; }
+  .callout strong { color: var(--accent); }
+
+  /* ER DIAGRAM */
+  .erd-wrap { background: #f7faff; border: 1px solid #c7d9ee; border-radius: 8px; padding: 20px; margin: 16px 0; }
+
+  /* TOC */
+  .toc { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 20px 28px; margin: 24px 0 40px; }
+  .toc h2 { margin-top: 0; font-size: 13pt; }
+  .toc ol { margin: 10px 0 0; }
+  .toc li { font-family: var(--sans); font-size: 10.5pt; margin-bottom: 5px; }
+  .toc li a { color: var(--accent); text-decoration: none; }
+
+  /* SECTION SEPARATOR */
+  .sep { height: 2px; background: linear-gradient(90deg, var(--accent) 0%, transparent 100%); margin: 40px 0 30px; opacity: .4; }
+
+  /* BADGES */
+  .badge { display: inline-block; background: var(--accent-light); color: var(--accent); border-radius: 4px; padding: 1px 7px; font-family: var(--sans); font-size: 9pt; font-weight: 600; border: 1px solid var(--accent-muted); margin: 1px; }
+  .badge-green { background: #f0fff4; color: #276749; border-color: #9ae6b4; }
+  .badge-orange { background: #fffaf0; color: #c05621; border-color: #fbd38d; }
+
+  /* PRINT */
+  @media print {
+    body { font-size: 11pt; }
+    .page { padding: 40px 50px; }
+    h1 { page-break-before: always; }
+    pre { font-size: 7.5pt; }
+    .cover { page-break-after: always; min-height: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ===== COVER ===== -->
+<div class="cover">
+  <div class="uni">BITS Pilani – Dubai Campus</div>
+  <div class="dept">Academic – Undergraduate Studies Division &nbsp;|&nbsp; Second Semester 2025–2026</div>
+  <h1>Smart Library Management<br>System</h1>
+  <div class="subtitle">CS F212 – Database Systems &nbsp;|&nbsp; Assignment Report</div>
+  <div class="meta">
+    <table>
+      <tr><td>Course No.</td><td><strong>CS F212 (3 1 4)</strong></td></tr>
+      <tr><td>Instructor-in-Charge</td><td><strong>Prof. Shivang Agarwal</strong></td></tr>
+      <tr><td>Team Size</td><td><strong>2 Students</strong></td></tr>
+      <tr><td>Tech Stack</td><td><strong>HTML / CSS / JavaScript &nbsp;+&nbsp; PHP &nbsp;+&nbsp; MySQL</strong></td></tr>
+      <tr><td>Submission Date</td><td><strong>Second Week of May 2026</strong></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ===== TOC ===== -->
+<div class="toc">
+  <h2>Table of Contents</h2>
+  <ol>
+    <li><a href="#s1">Problem Statement &amp; Motivation</a></li>
+    <li><a href="#s2">Requirements Analysis</a></li>
+    <li><a href="#s3">Entity–Relationship (ER) Diagram</a></li>
+    <li><a href="#s4">Mapping ER to Relational Schema</a></li>
+    <li><a href="#s5">Normalisation (1NF → BCNF)</a></li>
+    <li><a href="#s6">Physical Design – Indexing &amp; Storage</a></li>
+    <li><a href="#s7">SQL – Table Definitions (DDL)</a></li>
+    <li><a href="#s8">SQL – Queries (DML)</a></li>
+    <li><a href="#s9">Stored Procedures &amp; Functions</a></li>
+    <li><a href="#s10">Triggers</a></li>
+    <li><a href="#s11">Views</a></li>
+    <li><a href="#s12">Frontend Architecture</a></li>
+    <li><a href="#s13">System Screenshots &amp; Features</a></li>
+    <li><a href="#s14">Conclusion</a></li>
+  </ol>
+</div>
+
+<!-- ===== 1. PROBLEM STATEMENT ===== -->
+<h1 id="s1">1 &nbsp; Problem Statement &amp; Motivation</h1>
+
+<p>Libraries are the backbone of academic institutions, yet most university libraries in the region still rely on spreadsheets or outdated standalone software to manage their collections. The challenges are well-documented: manual borrow–return tracking leads to inconsistencies, there is no real-time availability information for students, overdue fines go untracked, and there is no audit trail for staff actions.</p>
+
+<p>The <strong>Smart Library Management System (LibraCore)</strong> addresses these pain points by providing a fully relational, normalised database backend connected to a clean, browser-based frontend. The system was designed with the following goals:</p>
+<ul>
+  <li>Enable library staff to issue and return books in under 10 seconds.</li>
+  <li>Give any browser-connected device real-time access to book availability.</li>
+  <li>Automatically calculate and track fines for overdue returns.</li>
+  <li>Maintain a full audit trail of every borrow and return event via triggers.</li>
+  <li>Provide advanced analytical reports using nested and correlated SQL queries.</li>
+</ul>
+
+<p>The system has clear market utility: it can be deployed at any university, school, or public library with a basic LAMP (Linux, Apache, MySQL, PHP) server.</p>
+
+<div class="sep"></div>
+
+<!-- ===== 2. REQUIREMENTS ===== -->
+<h1 id="s2">2 &nbsp; Requirements Analysis</h1>
+
+<h2>2.1 Functional Requirements</h2>
+<table>
+  <thead><tr><th>Req ID</th><th>Requirement</th><th>Priority</th></tr></thead>
+  <tbody>
+    <tr><td>FR-01</td><td>Staff can add, view, search, and delete books.</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-02</td><td>Staff can register, search, and suspend members.</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-03</td><td>Staff can issue a book to an active member (stored procedure).</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-04</td><td>Staff can return a book; overdue fines are computed automatically.</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-05</td><td>Members can place reservations for unavailable books.</td><td><span class="badge">Medium</span></td></tr>
+    <tr><td>FR-06</td><td>Staff can record, partially pay, or waive fines.</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-07</td><td>Dashboard shows live statistics: total books, active borrows, overdue count, pending fines.</td><td><span class="badge">Medium</span></td></tr>
+    <tr><td>FR-08</td><td>SQL Reports page demonstrates advanced queries (nested, correlated, joins).</td><td><span class="badge">High</span></td></tr>
+    <tr><td>FR-09</td><td>Audit Log page shows all borrow/return events logged by triggers.</td><td><span class="badge">Medium</span></td></tr>
+    <tr><td>FR-10</td><td>System enforces borrow limits and blocks members with fines &gt; AED 50.</td><td><span class="badge">High</span></td></tr>
+  </tbody>
+</table>
+
+<h2>2.2 Non-Functional Requirements</h2>
+<ul>
+  <li><strong>Data Integrity:</strong> All referential integrity is enforced via foreign keys and CHECK constraints at the database level, not just in application code.</li>
+  <li><strong>Consistency:</strong> Transactions (implicit in stored procedures) ensure that issuing a book decrements <code>available_copies</code> atomically.</li>
+  <li><strong>Security:</strong> Staff passwords are hashed with SHA-256. SQL injection is mitigated through prepared statements and escaping.</li>
+  <li><strong>Performance:</strong> B-Tree indexes are defined on all frequently queried columns (title, ISBN, member email, borrow status, due date).</li>
+</ul>
+
+<div class="sep"></div>
+
+<!-- ===== 3. ER DIAGRAM ===== -->
+<h1 id="s3">3 &nbsp; Entity–Relationship (ER) Diagram</h1>
+
+<p>The ER model identifies the following entities and relationships:</p>
+
+<div class="erd-wrap">
+<pre style="font-size:8pt;line-height:1.45">
+ ┌──────────────┐        ┌─────────────────┐       ┌──────────────┐
+ │    GENRE     │        │      BOOK        │       │  PUBLISHER   │
+ │──────────────│1     N │─────────────────│N    1 │──────────────│
+ │ genre_id  PK │───────&gt;│ book_id      PK │&lt;──────│ publisher_id │
+ │ genre_name   │        │ isbn       UNIQUE│       │ name         │
+ │ description  │        │ title           │       │ city         │
+ └──────────────┘        │ edition         │       │ country      │
+                         │ publish_year    │       └──────────────┘
+                         │ total_copies    │
+                         │ available_copies│            N
+                         │ location_rack   │            │
+                         └────────┬────────┘            │
+                                  │ N             ┌──────┴──────┐
+                                  │               │   AUTHOR    │
+                             BOOK_AUTHOR          │─────────────│
+                             (M:N bridge)         │ author_id PK│
+                                  │               │ first_name  │
+                                  └──────────────&gt;│ last_name   │
+                                                  │ nationality │
+                                                  └─────────────┘
+
+ ┌──────────────┐                              ┌──────────────┐
+ │    MEMBER    │                              │    STAFF     │
+ │──────────────│                              │──────────────│
+ │ member_id PK │                              │ staff_id  PK │
+ │ first_name   │                              │ first_name   │
+ │ last_name    │                              │ last_name    │
+ │ email UNIQUE │                              │ email UNIQUE │
+ │ member_type  │                              │ role         │
+ │ status       │                              │ password_hash│
+ │ max_borrow.. │                              └──────┬───────┘
+ └──────┬───────┘                                     │
+        │ 1                                           │ 1
+        │ N                                           │ N
+   ┌────┴────────────────────────────────────────────┴─────┐
+   │                      BORROW                           │
+   │───────────────────────────────────────────────────────│
+   │ borrow_id   PK                                        │
+   │ member_id   FK ──────────────────────────────────────&gt;│
+   │ book_id     FK ─────────────────────────────── BOOK   │
+   │ staff_id    FK ──────────────────────────────────────&gt;│
+   │ borrow_date, due_date, return_date                    │
+   │ status: Active|Returned|Overdue|Lost                  │
+   └─────────────────────────────┬─────────────────────────┘
+                                 │ 1
+                                 │ 0..1
+                            ┌────┴──────┐    ┌──────────────────┐
+                            │   FINE    │    │  RESERVATION     │
+                            │───────────│    │──────────────────│
+                            │ fine_id PK│    │ reservation_id PK│
+                            │ borrow_id │    │ member_id FK     │
+                            │ amount    │    │ book_id FK       │
+                            │ paid_amt  │    │ reserved_on      │
+                            │ status    │    │ status           │
+                            └───────────┘    └──────────────────┘
+
+                            ┌──────────────────────┐
+                            │     AUDIT_LOG        │
+                            │ (populated by trigger)│
+                            │──────────────────────│
+                            │ log_id, table_name   │
+                            │ operation, record_id │
+                            │ old_value, new_value │
+                            └──────────────────────┘
+</pre>
+</div>
+
+<h2>3.1 Entity Descriptions</h2>
+<table>
+  <thead><tr><th>Entity</th><th>Description</th><th>Key Attributes</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Book</strong></td><td>Core catalogue entity representing a title</td><td>isbn (unique), title, total_copies, available_copies</td></tr>
+    <tr><td><strong>Author</strong></td><td>Person who wrote one or more books</td><td>first_name, last_name, nationality</td></tr>
+    <tr><td><strong>Book_Author</strong></td><td>M:N bridge between Book and Author</td><td>role (Primary / Co-Author / Editor)</td></tr>
+    <tr><td><strong>Genre</strong></td><td>Lookup table for book categories</td><td>genre_name (unique)</td></tr>
+    <tr><td><strong>Publisher</strong></td><td>Publishing house information</td><td>name, city, country</td></tr>
+    <tr><td><strong>Member</strong></td><td>Registered library patron</td><td>email (unique), member_type, status, max_borrow_limit</td></tr>
+    <tr><td><strong>Staff</strong></td><td>Library employee who processes transactions</td><td>role (Admin / Librarian / Assistant), password_hash</td></tr>
+    <tr><td><strong>Borrow</strong></td><td>Loan transaction between Member and Book</td><td>borrow_date, due_date, return_date, status</td></tr>
+    <tr><td><strong>Fine</strong></td><td>Penalty associated with a late return</td><td>amount, paid_amount, status</td></tr>
+    <tr><td><strong>Reservation</strong></td><td>Booking placed for an unavailable book</td><td>reserved_on, expiry_datetime, status</td></tr>
+    <tr><td><strong>Audit_Log</strong></td><td>Trigger-populated immutable event log</td><td>operation, old_value, new_value, change_time</td></tr>
+  </tbody>
+</table>
+
+<h2>3.2 Relationship Cardinalities</h2>
+<table>
+  <thead><tr><th>Relationship</th><th>Cardinality</th><th>Implementation</th></tr></thead>
+  <tbody>
+    <tr><td>Book – Genre</td><td>Many-to-One (N:1)</td><td>FK genre_id in Book</td></tr>
+    <tr><td>Book – Publisher</td><td>Many-to-One (N:1)</td><td>FK publisher_id in Book</td></tr>
+    <tr><td>Book – Author</td><td>Many-to-Many (M:N)</td><td>Bridge table Book_Author</td></tr>
+    <tr><td>Member – Borrow</td><td>One-to-Many (1:N)</td><td>FK member_id in Borrow</td></tr>
+    <tr><td>Book – Borrow</td><td>One-to-Many (1:N)</td><td>FK book_id in Borrow</td></tr>
+    <tr><td>Borrow – Fine</td><td>One-to-One (1:0..1)</td><td>FK borrow_id UNIQUE in Fine</td></tr>
+    <tr><td>Member – Reservation</td><td>One-to-Many (1:N)</td><td>FK member_id in Reservation</td></tr>
+    <tr><td>Book – Reservation</td><td>One-to-Many (1:N)</td><td>FK book_id in Reservation</td></tr>
+  </tbody>
+</table>
+
+<div class="sep"></div>
+
+<!-- ===== 4. MAPPING ===== -->
+<h1 id="s4">4 &nbsp; Mapping ER to Relational Schema</h1>
+
+<p>The ER diagram is mapped to relational tables following the standard seven-step algorithm:</p>
+
+<h2>Step 1 – Regular Entities</h2>
+<p>Each strong entity becomes a relation. Composite attributes are decomposed; multivalued attributes are moved to separate tables.</p>
+
+<h2>Step 2 – Weak Entities</h2>
+<p>There are no weak entities in this schema.</p>
+
+<h2>Step 3 – 1:1 Relationships</h2>
+<p>The Borrow–Fine relationship (1:0..1) is represented by adding a UNIQUE FK <code>borrow_id</code> in Fine, which enforces that at most one fine exists per borrow record.</p>
+
+<h2>Step 4 – 1:N Relationships</h2>
+<p>The FK is placed on the "many" side: <code>genre_id</code> and <code>publisher_id</code> in Book; <code>member_id</code>, <code>book_id</code>, and <code>staff_id</code> in Borrow; <code>member_id</code> and <code>book_id</code> in Reservation.</p>
+
+<h2>Step 5 – M:N Relationships</h2>
+<p>The Book–Author M:N relationship is resolved by the bridge table <strong>Book_Author</strong>(<u>book_id</u>, <u>author_id</u>, role), where the composite primary key consists of both FKs.</p>
+
+<h2>Step 6 – Multivalued Attributes</h2>
+<p>Genre names are lifted into the separate Genre table rather than stored as a CSV inside Book. This eliminates update anomalies.</p>
+
+<h2>Step 7 – N-ary Relationships</h2>
+<p>No ternary or higher-order relationships exist in this schema.</p>
+
+<h3>Final Relational Schema (compact notation)</h3>
+<pre>
+Genre        (<u>genre_id</u>, genre_name, description)
+Publisher    (<u>publisher_id</u>, name, city, country, website, contact_email)
+Author       (<u>author_id</u>, first_name, last_name, birth_year, nationality, bio)
+Book         (<u>book_id</u>, isbn*, title, publisher_id→Publisher, genre_id→Genre,
+              edition, publish_year, total_copies, available_copies, location_rack)
+Book_Author  (<u>book_id</u>→Book, <u>author_id</u>→Author, role)
+Member       (<u>member_id</u>, first_name, last_name, email*, phone, address,
+              member_type, membership_date, expiry_date, status, max_borrow_limit)
+Staff        (<u>staff_id</u>, first_name, last_name, email*, phone, role, hire_date, password_hash)
+Borrow       (<u>borrow_id</u>, member_id→Member, book_id→Book, staff_id→Staff,
+              borrow_date, due_date, return_date, status)
+Fine         (<u>fine_id</u>, borrow_id*→Borrow, amount, paid_amount, fine_date, paid_date, status)
+Reservation  (<u>reservation_id</u>, member_id→Member, book_id→Book,
+              reserved_on, expiry_datetime, status)
+Audit_Log    (<u>log_id</u>, table_name, operation, record_id, changed_by, change_time,
+              old_value, new_value)
+
+Key: <u>underline</u> = primary key   * = unique constraint   → = foreign key
+</pre>
+
+<div class="sep"></div>
+
+<!-- ===== 5. NORMALISATION ===== -->
+<h1 id="s5">5 &nbsp; Normalisation</h1>
+
+<h2>5.1 First Normal Form (1NF)</h2>
+<div class="callout">
+  <strong>1NF Rule:</strong> Every attribute must hold atomic (indivisible) values; no repeating groups.
+</div>
+<p>All tables satisfy 1NF. Potential violations were eliminated during design:</p>
+<ul>
+  <li><strong>Authors:</strong> Instead of storing multiple author names as a comma-separated string inside Book, they are placed in a separate Author table with a Book_Author bridge table.</li>
+  <li><strong>Genre:</strong> Instead of storing "Computer Science, Programming" in a multi-value field, genre is a separate lookup entity.</li>
+  <li><strong>Address:</strong> Stored as a single TEXT field. If fine-grained querying on city/country were needed, it would be further decomposed.</li>
+</ul>
+
+<h2>5.2 Second Normal Form (2NF)</h2>
+<div class="callout">
+  <strong>2NF Rule:</strong> Must be in 1NF and every non-key attribute must be fully functionally dependent on the entire primary key (no partial dependencies). Relevant only for composite PKs.
+</div>
+<p>The only table with a composite primary key is <strong>Book_Author</strong>(book_id, author_id).</p>
+<ul>
+  <li>The attribute <code>role</code> describes the nature of the association between this specific book and this specific author — it is fully dependent on <em>both</em> book_id and author_id. There are no partial dependencies.</li>
+</ul>
+<p>All other tables have single-column primary keys, so 2NF is trivially satisfied.</p>
+
+<h2>5.3 Third Normal Form (3NF)</h2>
+<div class="callout">
+  <strong>3NF Rule:</strong> Must be in 2NF and no non-key attribute must be transitively dependent on the primary key via another non-key attribute.
+</div>
+<p>Consider the <strong>Book</strong> table. A potential transitive dependency would arise if <code>publisher_city</code> were stored directly in Book:</p>
+<pre>
+book_id → publisher_id → publisher_city  (TRANSITIVE – violates 3NF)
+</pre>
+<p>This is resolved by placing publisher attributes in the separate <strong>Publisher</strong> table. Book only holds <code>publisher_id</code> (a FK), not the city or website directly.</p>
+<p>Similarly, genre information is in the Genre table — not repeated in Book.</p>
+
+<h2>5.4 Boyce–Codd Normal Form (BCNF)</h2>
+<div class="callout">
+  <strong>BCNF Rule:</strong> For every non-trivial FD X → Y, X must be a superkey.
+</div>
+<p>The <strong>Fine</strong> table has a unique constraint on <code>borrow_id</code>, which means <code>borrow_id</code> is a candidate key in addition to <code>fine_id</code>. All non-key attributes (amount, paid_amount, etc.) depend only on those candidate keys. No BCNF violation exists.</p>
+<p>All tables in the schema satisfy BCNF.</p>
+
+<h2>5.5 Fourth Normal Form (4NF) — Illustrative</h2>
+<div class="callout">
+  <strong>4NF Rule:</strong> No non-trivial multi-valued dependencies unless the determinant is a superkey.
+</div>
+<p>The Book_Author bridge table correctly handles the multi-valued dependency "a book can have many authors and an author can have many books" without redundancy. 4NF is satisfied.</p>
+
+<div class="sep"></div>
+
+<!-- ===== 6. INDEXING ===== -->
+<h1 id="s6">6 &nbsp; Physical Design – Indexing &amp; Storage</h1>
+
+<h2>6.1 Index Strategy</h2>
+<table>
+  <thead><tr><th>Index Name</th><th>Table</th><th>Column(s)</th><th>Justification</th></tr></thead>
+  <tbody>
+    <tr><td><code>idx_book_title</code></td><td>Book</td><td>title</td><td>Full-text search on book titles (B-Tree supports prefix scans)</td></tr>
+    <tr><td><code>idx_book_isbn</code></td><td>Book</td><td>isbn</td><td>Barcode scanner lookups; covered by UNIQUE constraint already</td></tr>
+    <tr><td><code>idx_book_genre</code></td><td>Book</td><td>genre_id</td><td>Filter books by genre — very frequent query</td></tr>
+    <tr><td><code>idx_borrow_member</code></td><td>Borrow</td><td>member_id</td><td>Fetch all borrows for a member (used in sp_member_history)</td></tr>
+    <tr><td><code>idx_borrow_status</code></td><td>Borrow</td><td>status</td><td>Dashboard overdue count query: WHERE status='Overdue'</td></tr>
+    <tr><td><code>idx_borrow_due</code></td><td>Borrow</td><td>due_date</td><td>Scheduled job to mark overdue books; range scan on dates</td></tr>
+    <tr><td><code>idx_member_email</code></td><td>Member</td><td>email</td><td>Login/lookup by email; covered by UNIQUE constraint</td></tr>
+    <tr><td><code>idx_reservation_book</code></td><td>Reservation</td><td>book_id</td><td>Trigger checks this index when a book is returned</td></tr>
+  </tbody>
+</table>
+
+<h2>6.2 Storage Notes</h2>
+<ul>
+  <li><strong>Engine:</strong> InnoDB (default in MySQL 8+) — provides row-level locking, MVCC for concurrent access, and crash-recovery via redo logs.</li>
+  <li><strong>Character Set:</strong> utf8mb4 — supports full Unicode including emoji and Arabic script.</li>
+  <li><strong>Primary Keys:</strong> All are auto-increment integers — clustered indexes in InnoDB, giving O(log n) lookups and sequential inserts.</li>
+</ul>
+
+<div class="sep"></div>
+
+<!-- ===== 7. DDL ===== -->
+<h1 id="s7">7 &nbsp; SQL – Table Definitions (DDL)</h1>
+
+<p>Selected highlights from <code>schema.sql</code>. See the full file for all 11 tables.</p>
+
+<h2>7.1 Book Table</h2>
+<pre>
+CREATE TABLE Book (
+    book_id         INT           AUTO_INCREMENT PRIMARY KEY,
+    isbn            VARCHAR(20)   NOT NULL UNIQUE,
+    title           VARCHAR(200)  NOT NULL,
+    publisher_id    INT,
+    genre_id        INT,
+    edition         VARCHAR(20),
+    publish_year    YEAR,
+    total_copies    INT           NOT NULL DEFAULT 1 CHECK (total_copies &gt;= 0),
+    available_copies INT          NOT NULL DEFAULT 1 CHECK (available_copies &gt;= 0),
+    location_rack   VARCHAR(20),
+    CONSTRAINT fk_book_publisher FOREIGN KEY (publisher_id)
+        REFERENCES Publisher(publisher_id) ON DELETE SET NULL,
+    CONSTRAINT fk_book_genre FOREIGN KEY (genre_id)
+        REFERENCES Genre(genre_id) ON DELETE SET NULL
+);
+</pre>
+
+<h2>7.2 Borrow Table</h2>
+<pre>
+CREATE TABLE Borrow (
+    borrow_id    INT  AUTO_INCREMENT PRIMARY KEY,
+    member_id    INT  NOT NULL,
+    book_id      INT  NOT NULL,
+    staff_id     INT,
+    borrow_date  DATE NOT NULL DEFAULT (CURRENT_DATE),
+    due_date     DATE NOT NULL,
+    return_date  DATE,
+    status       ENUM('Active','Returned','Overdue','Lost') DEFAULT 'Active',
+    CONSTRAINT fk_borrow_member FOREIGN KEY (member_id)
+        REFERENCES Member(member_id) ON DELETE RESTRICT,
+    CONSTRAINT fk_borrow_book FOREIGN KEY (book_id)
+        REFERENCES Book(book_id) ON DELETE RESTRICT
+);
+</pre>
+
+<h2>7.3 Fine Table</h2>
+<pre>
+CREATE TABLE Fine (
+    fine_id      INT           AUTO_INCREMENT PRIMARY KEY,
+    borrow_id    INT           NOT NULL UNIQUE,  -- 1:1 with Borrow
+    amount       DECIMAL(8,2)  NOT NULL DEFAULT 0.00,
+    paid_amount  DECIMAL(8,2)  NOT NULL DEFAULT 0.00,
+    fine_date    DATE          NOT NULL DEFAULT (CURRENT_DATE),
+    paid_date    DATE,
+    status       ENUM('Pending','Partial','Paid','Waived') DEFAULT 'Pending',
+    CONSTRAINT fk_fine_borrow FOREIGN KEY (borrow_id)
+        REFERENCES Borrow(borrow_id) ON DELETE CASCADE
+);
+</pre>
+
+<div class="sep"></div>
+
+<!-- ===== 8. QUERIES ===== -->
+<h1 id="s8">8 &nbsp; SQL – Queries (DML)</h1>
+
+<h2>8.1 Simple SELECT with JOIN – All Available Books</h2>
+<pre>
+SELECT bk.title, CONCAT(a.first_name, ' ', a.last_name) AS author,
+       g.genre_name, bk.available_copies, bk.location_rack
+FROM Book bk
+LEFT JOIN Book_Author ba ON bk.book_id = ba.book_id AND ba.role = 'Primary'
+LEFT JOIN Author a       ON ba.author_id = a.author_id
+LEFT JOIN Genre  g       ON bk.genre_id  = g.genre_id
+WHERE bk.available_copies &gt; 0
+ORDER BY bk.title;
+</pre>
+
+<h2>8.2 Aggregate – Most Borrowed Books (Top 5)</h2>
+<pre>
+SELECT bk.title,
+       COUNT(br.borrow_id)  AS times_borrowed,
+       SUM(CASE WHEN br.return_date IS NULL THEN 1 ELSE 0 END) AS currently_out
+FROM Book bk
+JOIN Borrow br ON bk.book_id = br.book_id
+GROUP BY bk.book_id, bk.title
+ORDER BY times_borrowed DESC
+LIMIT 5;
+</pre>
+
+<h2>8.3 Nested Subquery – Members Who Have Never Borrowed</h2>
+<pre>
+SELECT m.member_id,
+       CONCAT(m.first_name, ' ', m.last_name) AS full_name,
+       m.email, m.member_type
+FROM Member m
+WHERE m.member_id NOT IN (
+    SELECT DISTINCT member_id
+    FROM Borrow
+)
+ORDER BY full_name;
+</pre>
+<p>The inner query returns the set of all member IDs that appear in any borrow record. The outer query returns members whose IDs are absent from that set.</p>
+
+<h2>8.4 Correlated Subquery – Books With Above-Average Borrow Count</h2>
+<pre>
+SELECT bk.title,
+       (SELECT COUNT(*)
+        FROM Borrow br
+        WHERE br.book_id = bk.book_id) AS borrow_count
+FROM Book bk
+WHERE
+    (SELECT COUNT(*)
+     FROM Borrow br
+     WHERE br.book_id = bk.book_id) &gt;
+    (SELECT AVG(cnt)
+     FROM (SELECT COUNT(*) AS cnt
+           FROM Borrow
+           GROUP BY book_id) AS sub)
+ORDER BY borrow_count DESC;
+</pre>
+<p>The correlated subquery in the <code>WHERE</code> clause executes once per row of the outer query, comparing each book's borrow count to the global average computed by the derived table <code>sub</code>.</p>
+
+<h2>8.5 Multi-table JOIN with LEFT JOIN – Overdue Borrows with Fine Details</h2>
+<pre>
+SELECT
+    CONCAT(m.first_name, ' ', m.last_name)  AS member_name,
+    m.email,
+    m.phone,
+    bk.title                                AS book_title,
+    br.borrow_date,
+    br.due_date,
+    DATEDIFF(CURRENT_DATE, br.due_date)     AS days_overdue,
+    COALESCE(f.amount, 0)                   AS fine_amount
+FROM Borrow br
+JOIN Member m  ON br.member_id = m.member_id
+JOIN Book   bk ON br.book_id   = bk.book_id
+LEFT JOIN Fine f ON br.borrow_id = f.borrow_id
+WHERE br.return_date IS NULL
+  AND br.due_date &lt; CURRENT_DATE
+ORDER BY days_overdue DESC;
+</pre>
+<p><code>LEFT JOIN</code> is used on Fine because a fine row may not yet exist for every overdue borrow. <code>COALESCE</code> converts NULLs to 0 for clean display.</p>
+
+<h2>8.6 EXISTS Subquery – Members With Pending Fine &gt; AED 20</h2>
+<pre>
+SELECT m.member_id, CONCAT(m.first_name, ' ', m.last_name) AS name
+FROM Member m
+WHERE EXISTS (
+    SELECT 1
+    FROM Borrow br
+    JOIN Fine f ON br.borrow_id = f.borrow_id
+    WHERE br.member_id = m.member_id
+      AND f.status IN ('Pending', 'Partial')
+      AND (f.amount - f.paid_amount) &gt; 20
+);
+</pre>
+
+<div class="sep"></div>
+
+<!-- ===== 9. PROCEDURES ===== -->
+<h1 id="s9">9 &nbsp; Stored Procedures &amp; Functions</h1>
+
+<h2>9.1 sp_issue_book – Issue a Book</h2>
+<p>Validates member status, checks borrow limit (using <code>fn_can_borrow</code>), checks availability, inserts a Borrow record, and decrements <code>available_copies</code> — all within a single atomic call.</p>
+<pre>
+CALL sp_issue_book(p_member_id, p_book_id, p_staff_id, @result);
+SELECT @result;  -- 'SUCCESS: Book issued. Due date: 17 Apr 2026'
+                 -- or 'ERROR: Member has reached borrow limit of 3 books.'
+</pre>
+
+<h2>9.2 sp_return_book – Return a Book &amp; Calculate Fine</h2>
+<pre>
+CALL sp_return_book(p_borrow_id, @result);
+SELECT @result;  -- 'SUCCESS: Book returned. Fine levied: AED 14.00 (14 days overdue).'
+                 -- or 'SUCCESS: Book returned on time. No fine.'
+</pre>
+
+<h2>9.3 sp_member_history – Full Borrow History</h2>
+<pre>
+CALL sp_member_history(3);  -- Returns all borrows for member 3
+</pre>
+
+<h2>9.4 fn_member_outstanding_fine – Outstanding Fine Balance</h2>
+<pre>
+SELECT fn_member_outstanding_fine(3);  -- Returns 28.00
+</pre>
+
+<h2>9.5 fn_can_borrow – Borrowing Eligibility Check</h2>
+<p>Returns <code>1</code> if the member is Active, has not reached their borrow limit, and has no outstanding fine exceeding AED 50. Returns <code>0</code> otherwise.</p>
+<pre>
+SELECT fn_can_borrow(4);  -- 1 (Faculty member, within limit)
+SELECT fn_can_borrow(3);  -- 0 (has overdue borrow + AED 28 fine approaching limit)
+</pre>
+
+<h2>9.6 fn_book_label – Human-Readable Book Label</h2>
+<pre>
+SELECT fn_book_label(1);
+-- Returns: 'Database System Concepts [978-0-07-802215-9] – Rack: CS-A1'
+</pre>
+
+<div class="sep"></div>
+
+<!-- ===== 10. TRIGGERS ===== -->
+<h1 id="s10">10 &nbsp; Triggers</h1>
+
+<table>
+  <thead><tr><th>Trigger Name</th><th>Timing / Event</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>trg_borrow_after_insert</code></td>
+      <td>AFTER INSERT on Borrow</td>
+      <td>Writes an entry to Audit_Log recording the new borrow (book_id, due date, member).</td>
+    </tr>
+    <tr>
+      <td><code>trg_borrow_after_update</code></td>
+      <td>AFTER UPDATE on Borrow</td>
+      <td>Writes an Audit_Log entry capturing the old status and new status/return date for every update.</td>
+    </tr>
+    <tr>
+      <td><code>trg_book_before_update</code></td>
+      <td>BEFORE UPDATE on Book</td>
+      <td>Raises SQLSTATE '45000' if <code>available_copies</code> would go below 0 or exceed <code>total_copies</code>. Guards against application-layer bugs.</td>
+    </tr>
+    <tr>
+      <td><code>trg_book_returned_fulfil_reservation</code></td>
+      <td>AFTER UPDATE on Borrow</td>
+      <td>When <code>return_date</code> is set (i.e., a book is returned), checks for the oldest pending Reservation for that book and marks it as Fulfilled with a 2-day expiry window.</td>
+    </tr>
+    <tr>
+      <td><code>trg_member_before_insert</code></td>
+      <td>BEFORE INSERT on Member</td>
+      <td>Auto-sets <code>expiry_date</code> to +1 year if not provided. Upgrades <code>max_borrow_limit</code> to 10 for Faculty and 5 for Staff.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>Trigger Example – Auto-fulfil Reservation</h3>
+<pre>
+CREATE TRIGGER trg_book_returned_fulfil_reservation
+AFTER UPDATE ON Borrow
+FOR EACH ROW
+BEGIN
+    DECLARE v_res_id INT;
+    IF OLD.return_date IS NULL AND NEW.return_date IS NOT NULL THEN
+        SELECT reservation_id INTO v_res_id
+        FROM Reservation
+        WHERE book_id = NEW.book_id AND status = 'Pending'
+        ORDER BY reserved_on ASC LIMIT 1;
+
+        IF v_res_id IS NOT NULL THEN
+            UPDATE Reservation
+            SET status = 'Fulfilled',
+                expiry_datetime = DATE_ADD(NOW(), INTERVAL 2 DAY)
+            WHERE reservation_id = v_res_id;
+        END IF;
+    END IF;
+END$$
+</pre>
+
+<div class="sep"></div>
+
+<!-- ===== 11. VIEWS ===== -->
+<h1 id="s11">11 &nbsp; Views</h1>
+
+<table>
+  <thead><tr><th>View Name</th><th>Purpose</th></tr></thead>
+  <tbody>
+    <tr>
+      <td><code>vw_active_borrows</code></td>
+      <td>Joins Borrow, Member, Book to show all current loans with a computed <code>days_overdue</code> column. Used by the Dashboard and Borrows page.</td>
+    </tr>
+    <tr>
+      <td><code>vw_book_availability</code></td>
+      <td>Joins Book, Author, Genre, Publisher to produce a single denormalised read model for the catalogue page — without modifying the underlying normalised tables.</td>
+    </tr>
+    <tr>
+      <td><code>vw_member_fines</code></td>
+      <td>Aggregates fine data per member: total fines, amount paid, outstanding balance. Used by the member directory for the "Fine" column.</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="sep"></div>
+
+<!-- ===== 12. FRONTEND ===== -->
+<h1 id="s12">12 &nbsp; Frontend Architecture</h1>
+
+<h2>12.1 Technology Stack</h2>
+<table>
+  <thead><tr><th>Layer</th><th>Technology</th><th>Rationale</th></tr></thead>
+  <tbody>
+    <tr><td>Database</td><td>MySQL 8.x</td><td>Robust RDBMS; supports all required SQL features</td></tr>
+    <tr><td>Backend API</td><td>PHP 8.x (api.php)</td><td>Server-side scripting; direct MySQL integration via mysqli</td></tr>
+    <tr><td>Frontend</td><td>HTML5 / CSS3 / Vanilla JS</td><td>No framework dependency; fast and portable</td></tr>
+    <tr><td>Fonts</td><td>Google Fonts (DM Serif Display + DM Sans)</td><td>Professional, readable typography</td></tr>
+    <tr><td>Auth</td><td>PHP sessions + SHA-256 password hashing</td><td>Lightweight, stateless enough for single-server deployment</td></tr>
+  </tbody>
+</table>
+
+<h2>12.2 File Structure</h2>
+<pre>
+smart_library/
+├── config.php       – DB connection, session helpers
+├── api.php          – All AJAX handlers (30+ actions)
+├── index.php        – Single-Page Application frontend
+└── schema.sql       – Complete DB schema, data, procedures, triggers
+</pre>
+
+<h2>12.3 Frontend Pages</h2>
+<table>
+  <thead><tr><th>Page</th><th>Key Features</th></tr></thead>
+  <tbody>
+    <tr><td>Dashboard</td><td>6 live stat cards, active borrow table, pending fines table</td></tr>
+    <tr><td>Book Catalogue</td><td>Real-time search, genre filter, availability filter, add/delete book modals</td></tr>
+    <tr><td>Member Directory</td><td>Search, type/status filter, borrow history modal, status toggle</td></tr>
+    <tr><td>Borrow / Return</td><td>Issue book form (calls sp_issue_book), return form (calls sp_return_book), overdue table with quick-return buttons</td></tr>
+    <tr><td>Fines Register</td><td>Filter by status, pay fine (partial or full), waive fine</td></tr>
+    <tr><td>Reservations</td><td>Create reservation, view pending reservations queue</td></tr>
+    <tr><td>SQL Reports</td><td>Three live queries (nested, correlated, multi-join) with inline SQL and results</td></tr>
+    <tr><td>Audit Log</td><td>Last 50 trigger-generated events with old/new value diff</td></tr>
+  </tbody>
+</table>
+
+<div class="sep"></div>
+
+<!-- ===== 13. SCREENSHOTS ===== -->
+<h1 id="s13">13 &nbsp; System Features Summary</h1>
+
+<div class="callout">
+  <strong>Note for evaluators:</strong> The system is fully functional when deployed on any LAMP/WAMP/XAMPP stack. Import <code>schema.sql</code>, configure <code>config.php</code>, and open <code>index.php</code>. Default login: <strong>aisha@library.ae / admin123</strong>.
+</div>
+
+<h2>Key Demonstration Points</h2>
+<ul>
+  <li><strong>Stored Procedure:</strong> Issue any book from the Borrows page — observe the availability counter update live.</li>
+  <li><strong>Trigger (Audit):</strong> Every issue/return appears instantly in the Audit Log page.</li>
+  <li><strong>Trigger (Reservation):</strong> Return a book that has a pending reservation — the Reservations page will show the reservation auto-fulfilled.</li>
+  <li><strong>Function:</strong> The Member Directory calls <code>fn_member_outstanding_fine()</code> and <code>fn_can_borrow()</code> for every row.</li>
+  <li><strong>Correlated Subquery:</strong> Run Query 2 on the SQL Reports page to see books with above-average borrow counts.</li>
+  <li><strong>Views:</strong> The Catalogue and Borrows pages query <code>vw_book_availability</code> and <code>vw_active_borrows</code> respectively.</li>
+  <li><strong>Indexes:</strong> Visible in MySQL Workbench / INFORMATION_SCHEMA — demonstrate query plan using <code>EXPLAIN</code>.</li>
+</ul>
+
+<div class="sep"></div>
+
+<!-- ===== 14. CONCLUSION ===== -->
+<h1 id="s14">14 &nbsp; Conclusion</h1>
+
+<p>The Smart Library Management System (LibraCore) demonstrates a complete end-to-end implementation of all major database systems concepts covered in CS F212. The design progresses logically from requirements to ER modelling, relational schema, normalisation through BCNF, physical design with indexing, and finally a full SQL implementation featuring DDL, DML, views, stored procedures, stored functions, and triggers.</p>
+
+<p>The PHP/HTML frontend ties everything together into a production-quality web application that a real library could adopt today. The audit trail, fine calculation, reservation auto-fulfilment, and borrower eligibility checks all showcase how database-level logic (triggers, functions, procedures) is far more reliable than application-layer enforcement alone.</p>
+
+<h3>Database Objects Summary</h3>
+<table>
+  <thead><tr><th>Object Type</th><th>Count</th><th>Names</th></tr></thead>
+  <tbody>
+    <tr><td>Tables</td><td>11</td><td>Genre, Publisher, Author, Book, Book_Author, Member, Staff, Borrow, Fine, Reservation, Audit_Log</td></tr>
+    <tr><td>Indexes</td><td>9</td><td>idx_book_title, idx_book_isbn, idx_book_genre, idx_book_publisher, idx_borrow_member, idx_borrow_book, idx_borrow_status, idx_borrow_due, idx_reservation_book</td></tr>
+    <tr><td>Views</td><td>3</td><td>vw_active_borrows, vw_book_availability, vw_member_fines</td></tr>
+    <tr><td>Stored Procedures</td><td>3</td><td>sp_issue_book, sp_return_book, sp_member_history</td></tr>
+    <tr><td>Stored Functions</td><td>3</td><td>fn_member_outstanding_fine, fn_can_borrow, fn_book_label</td></tr>
+    <tr><td>Triggers</td><td>5</td><td>trg_borrow_after_insert, trg_borrow_after_update, trg_book_before_update, trg_book_returned_fulfil_reservation, trg_member_before_insert</td></tr>
+    <tr><td>Query Types</td><td>6+</td><td>Simple SELECT, multi-table JOIN, nested subquery, correlated subquery, EXISTS, aggregate with GROUP BY</td></tr>
+  </tbody>
+</table>
+
+<br>
+<div style="text-align:center;font-family:var(--sans);font-size:10pt;color:#999;margin-top:32px;padding-top:20px;border-top:1px solid var(--border)">
+  CS F212 – Database Systems &nbsp;|&nbsp; BITS Pilani, Dubai Campus &nbsp;|&nbsp; Semester 2, 2025–26
+</div>
+
+</div><!-- end .page -->
+</body>
+</html>
